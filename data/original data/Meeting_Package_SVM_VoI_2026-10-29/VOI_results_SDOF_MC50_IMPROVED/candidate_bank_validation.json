@@ -1,0 +1,1298 @@
+[
+  {
+    "id": 1,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 1,
+    "wSD": 1,
+    "val": [
+      [
+        4317,
+        507,
+        0
+      ],
+      [
+        145,
+        699,
+        32
+      ],
+      [
+        0,
+        54,
+        1446
+      ]
+    ],
+    "balAcc": 0.88561523433062994,
+    "nominalValCost": 75.484939656528084,
+    "nominalValVoI": 364.51506034347193
+  },
+  {
+    "id": 2,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 1,
+    "wSD": 2,
+    "val": [
+      [
+        4317,
+        507,
+        0
+      ],
+      [
+        145,
+        685,
+        46
+      ],
+      [
+        0,
+        39,
+        1461
+      ]
+    ],
+    "balAcc": 0.88362132261069082,
+    "nominalValCost": 72.007824179412623,
+    "nominalValVoI": 367.99217582058736
+  },
+  {
+    "id": 3,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 1,
+    "wSD": 4,
+    "val": [
+      [
+        4317,
+        507,
+        0
+      ],
+      [
+        145,
+        661,
+        70
+      ],
+      [
+        0,
+        23,
+        1477
+      ]
+    ],
+    "balAcc": 0.87804445807492215,
+    "nominalValCost": 68.505548677137114,
+    "nominalValVoI": 371.49445132286291
+  },
+  {
+    "id": 4,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 1,
+    "wSD": 8,
+    "val": [
+      [
+        4317,
+        507,
+        0
+      ],
+      [
+        145,
+        613,
+        118
+      ],
+      [
+        0,
+        15,
+        1485
+      ]
+    ],
+    "balAcc": 0.86155739567005141,
+    "nominalValCost": 67.574923746512184,
+    "nominalValVoI": 372.42507625348782
+  },
+  {
+    "id": 5,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 2,
+    "wSD": 1,
+    "val": [
+      [
+        3829,
+        995,
+        0
+      ],
+      [
+        102,
+        760,
+        14
+      ],
+      [
+        0,
+        80,
+        1420
+      ]
+    ],
+    "balAcc": 0.86932873683333722,
+    "nominalValCost": 81.654769826358262,
+    "nominalValVoI": 358.34523017364177
+  },
+  {
+    "id": 6,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 2,
+    "wSD": 2,
+    "val": [
+      [
+        3829,
+        995,
+        0
+      ],
+      [
+        102,
+        742,
+        32
+      ],
+      [
+        0,
+        55,
+        1445
+      ]
+    ],
+    "balAcc": 0.86803497732039947,
+    "nominalValCost": 75.73801990960834,
+    "nominalValVoI": 364.26198009039166
+  },
+  {
+    "id": 7,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 2,
+    "wSD": 4,
+    "val": [
+      [
+        3829,
+        995,
+        0
+      ],
+      [
+        102,
+        729,
+        45
+      ],
+      [
+        0,
+        38,
+        1462
+      ]
+    ],
+    "balAcc": 0.86686602754871,
+    "nominalValCost": 71.731951903540335,
+    "nominalValVoI": 368.26804809645967
+  },
+  {
+    "id": 8,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 2,
+    "wSD": 8,
+    "val": [
+      [
+        3827,
+        997,
+        0
+      ],
+      [
+        102,
+        704,
+        70
+      ],
+      [
+        0,
+        23,
+        1477
+      ]
+    ],
+    "balAcc": 0.86054822538752207,
+    "nominalValCost": 68.505548677137114,
+    "nominalValVoI": 371.49445132286291
+  },
+  {
+    "id": 9,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 4,
+    "wSD": 1,
+    "val": [
+      [
+        2925,
+        1899,
+        0
+      ],
+      [
+        59,
+        814,
+        3
+      ],
+      [
+        0,
+        105,
+        1395
+      ]
+    ],
+    "balAcc": 0.82185567595810893,
+    "nominalValCost": 87.731063902652338,
+    "nominalValVoI": 352.26893609734765
+  },
+  {
+    "id": 10,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 4,
+    "wSD": 2,
+    "val": [
+      [
+        2926,
+        1898,
+        0
+      ],
+      [
+        59,
+        803,
+        14
+      ],
+      [
+        0,
+        80,
+        1420
+      ]
+    ],
+    "balAcc": 0.8232946379215037,
+    "nominalValCost": 81.654769826358262,
+    "nominalValVoI": 358.34523017364177
+  },
+  {
+    "id": 11,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 4,
+    "wSD": 4,
+    "val": [
+      [
+        2926,
+        1898,
+        0
+      ],
+      [
+        59,
+        785,
+        32
+      ],
+      [
+        0,
+        55,
+        1445
+      ]
+    ],
+    "balAcc": 0.82200087840856606,
+    "nominalValCost": 75.73801990960834,
+    "nominalValVoI": 364.26198009039166
+  },
+  {
+    "id": 12,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 4,
+    "wSD": 8,
+    "val": [
+      [
+        2926,
+        1898,
+        0
+      ],
+      [
+        59,
+        771,
+        46
+      ],
+      [
+        0,
+        39,
+        1461
+      ]
+    ],
+    "balAcc": 0.82022918891084906,
+    "nominalValCost": 72.007824179412623,
+    "nominalValVoI": 367.99217582058736
+  },
+  {
+    "id": 13,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 6,
+    "wSD": 1,
+    "val": [
+      [
+        1930,
+        2894,
+        0
+      ],
+      [
+        26,
+        847,
+        3
+      ],
+      [
+        0,
+        140,
+        1360
+      ]
+    ],
+    "balAcc": 0.7578815208584172,
+    "nominalValCost": 96.588872760461186,
+    "nominalValVoI": 343.41112723953881
+  },
+  {
+    "id": 14,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 6,
+    "wSD": 2,
+    "val": [
+      [
+        1931,
+        2893,
+        0
+      ],
+      [
+        26,
+        844,
+        6
+      ],
+      [
+        0,
+        96,
+        1404
+      ]
+    ],
+    "balAcc": 0.7665868450744755,
+    "nominalValCost": 85.52171769330613,
+    "nominalValVoI": 354.47828230669387
+  },
+  {
+    "id": 15,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 6,
+    "wSD": 4,
+    "val": [
+      [
+        1930,
+        2894,
+        0
+      ],
+      [
+        26,
+        827,
+        23
+      ],
+      [
+        0,
+        69,
+        1431
+      ]
+    ],
+    "balAcc": 0.76604894856009143,
+    "nominalValCost": 79.076015247603692,
+    "nominalValVoI": 360.92398475239634
+  },
+  {
+    "id": 16,
+    "family": "Linear",
+    "hyperparameters": "Kernel=linear, C=3",
+    "wMD": 6,
+    "wSD": 8,
+    "val": [
+      [
+        1930,
+        2894,
+        0
+      ],
+      [
+        26,
+        817,
+        33
+      ],
+      [
+        0,
+        47,
+        1453
+      ]
+    ],
+    "balAcc": 0.76713266241092859,
+    "nominalValCost": 73.736169907758352,
+    "nominalValVoI": 366.26383009224162
+  },
+  {
+    "id": 17,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 1,
+    "val": [
+      [
+        4431,
+        393,
+        0
+      ],
+      [
+        154,
+        698,
+        24
+      ],
+      [
+        0,
+        60,
+        1440
+      ]
+    ],
+    "balAcc": 0.89177866375883141,
+    "nominalValCost": 76.821084992673434,
+    "nominalValVoI": 363.17891500732657
+  },
+  {
+    "id": 18,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 2,
+    "val": [
+      [
+        4431,
+        393,
+        0
+      ],
+      [
+        154,
+        678,
+        44
+      ],
+      [
+        0,
+        33,
+        1467
+      ]
+    ],
+    "balAcc": 0.89016831368272786,
+    "nominalValCost": 70.443758615347051,
+    "nominalValVoI": 369.55624138465294
+  },
+  {
+    "id": 19,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 4,
+    "val": [
+      [
+        4431,
+        393,
+        0
+      ],
+      [
+        154,
+        654,
+        68
+      ],
+      [
+        0,
+        24,
+        1476
+      ]
+    ],
+    "balAcc": 0.88303589359140366,
+    "nominalValCost": 68.713044884633319,
+    "nominalValVoI": 371.28695511536671
+  },
+  {
+    "id": 20,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 8,
+    "val": [
+      [
+        4431,
+        393,
+        0
+      ],
+      [
+        154,
+        619,
+        103
+      ],
+      [
+        0,
+        18,
+        1482
+      ]
+    ],
+    "balAcc": 0.87105111429155591,
+    "nominalValCost": 67.9922841638726,
+    "nominalValVoI": 372.00771583612743
+  },
+  {
+    "id": 21,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 1,
+    "val": [
+      [
+        4144,
+        680,
+        0
+      ],
+      [
+        124,
+        740,
+        12
+      ],
+      [
+        0,
+        74,
+        1426
+      ]
+    ],
+    "balAcc": 0.88481788924479587,
+    "nominalValCost": 80.090704262292689,
+    "nominalValVoI": 359.90929573770734
+  },
+  {
+    "id": 22,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 2,
+    "val": [
+      [
+        4136,
+        688,
+        0
+      ],
+      [
+        124,
+        728,
+        24
+      ],
+      [
+        0,
+        60,
+        1440
+      ]
+    ],
+    "balAcc": 0.88280999871267707,
+    "nominalValCost": 76.821084992673434,
+    "nominalValVoI": 363.17891500732657
+  },
+  {
+    "id": 23,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 4,
+    "val": [
+      [
+        4136,
+        688,
+        0
+      ],
+      [
+        124,
+        708,
+        44
+      ],
+      [
+        0,
+        33,
+        1467
+      ]
+    ],
+    "balAcc": 0.88119964863657374,
+    "nominalValCost": 70.443758615347051,
+    "nominalValVoI": 369.55624138465294
+  },
+  {
+    "id": 24,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 8,
+    "val": [
+      [
+        4136,
+        688,
+        0
+      ],
+      [
+        124,
+        684,
+        68
+      ],
+      [
+        0,
+        24,
+        1476
+      ]
+    ],
+    "balAcc": 0.87406722854524943,
+    "nominalValCost": 68.713044884633319,
+    "nominalValVoI": 371.28695511536671
+  },
+  {
+    "id": 25,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 1,
+    "val": [
+      [
+        3313,
+        1511,
+        0
+      ],
+      [
+        73,
+        799,
+        4
+      ],
+      [
+        0,
+        113,
+        1387
+      ]
+    ],
+    "balAcc": 0.84118052810528787,
+    "nominalValCost": 89.778497950086376,
+    "nominalValVoI": 350.22150204991362
+  },
+  {
+    "id": 26,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 2,
+    "val": [
+      [
+        3313,
+        1511,
+        0
+      ],
+      [
+        73,
+        791,
+        12
+      ],
+      [
+        0,
+        74,
+        1426
+      ]
+    ],
+    "balAcc": 0.84680305474151318,
+    "nominalValCost": 80.090704262292689,
+    "nominalValVoI": 359.90929573770734
+  },
+  {
+    "id": 27,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 4,
+    "val": [
+      [
+        3312,
+        1512,
+        0
+      ],
+      [
+        73,
+        779,
+        24
+      ],
+      [
+        0,
+        60,
+        1440
+      ]
+    ],
+    "balAcc": 0.84527885685726611,
+    "nominalValCost": 76.821084992673434,
+    "nominalValVoI": 363.17891500732657
+  },
+  {
+    "id": 28,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 8,
+    "val": [
+      [
+        3311,
+        1513,
+        0
+      ],
+      [
+        73,
+        759,
+        44
+      ],
+      [
+        0,
+        33,
+        1467
+      ]
+    ],
+    "balAcc": 0.8435994078314667,
+    "nominalValCost": 70.443758615347051,
+    "nominalValVoI": 369.55624138465294
+  },
+  {
+    "id": 29,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 1,
+    "val": [
+      [
+        1679,
+        3145,
+        0
+      ],
+      [
+        20,
+        854,
+        2
+      ],
+      [
+        0,
+        131,
+        1369
+      ]
+    ],
+    "balAcc": 0.74520130701136633,
+    "nominalValCost": 94.288358459946892,
+    "nominalValVoI": 345.71164154005311
+  },
+  {
+    "id": 30,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 2,
+    "val": [
+      [
+        1679,
+        3145,
+        0
+      ],
+      [
+        20,
+        851,
+        5
+      ],
+      [
+        0,
+        98,
+        1402
+      ]
+    ],
+    "balAcc": 0.75139308783328407,
+    "nominalValCost": 86.005086176674624,
+    "nominalValVoI": 353.99491382332536
+  },
+  {
+    "id": 31,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 4,
+    "val": [
+      [
+        1680,
+        3144,
+        0
+      ],
+      [
+        20,
+        839,
+        17
+      ],
+      [
+        0,
+        67,
+        1433
+      ]
+    ],
+    "balAcc": 0.75378486562620683,
+    "nominalValCost": 78.433102604691044,
+    "nominalValVoI": 361.56689739530896
+  },
+  {
+    "id": 32,
+    "family": "Poly2",
+    "hyperparameters": "Kernel=poly2, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 8,
+    "val": [
+      [
+        1678,
+        3146,
+        0
+      ],
+      [
+        20,
+        824,
+        32
+      ],
+      [
+        0,
+        50,
+        1450
+      ]
+    ],
+    "balAcc": 0.751716682947515,
+    "nominalValCost": 74.472618644207074,
+    "nominalValVoI": 365.52738135579295
+  },
+  {
+    "id": 33,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 1,
+    "val": [
+      [
+        4451,
+        373,
+        0
+      ],
+      [
+        158,
+        694,
+        24
+      ],
+      [
+        0,
+        65,
+        1435
+      ]
+    ],
+    "balAcc": 0.89052746162641894,
+    "nominalValCost": 78.0864862580747,
+    "nominalValVoI": 361.91351374192527
+  },
+  {
+    "id": 34,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 2,
+    "val": [
+      [
+        4452,
+        372,
+        0
+      ],
+      [
+        159,
+        675,
+        42
+      ],
+      [
+        0,
+        37,
+        1463
+      ]
+    ],
+    "balAcc": 0.88958895022603868,
+    "nominalValCost": 71.410495582084025,
+    "nominalValVoI": 368.589504417916
+  },
+  {
+    "id": 35,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 4,
+    "val": [
+      [
+        4457,
+        367,
+        0
+      ],
+      [
+        159,
+        645,
+        72
+      ],
+      [
+        0,
+        22,
+        1478
+      ]
+    ],
+    "balAcc": 0.88185225319369664,
+    "nominalValCost": 68.298052469640908,
+    "nominalValVoI": 371.70194753035912
+  },
+  {
+    "id": 36,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 1,
+    "wSD": 8,
+    "val": [
+      [
+        4454,
+        370,
+        0
+      ],
+      [
+        159,
+        614,
+        103
+      ],
+      [
+        0,
+        14,
+        1486
+      ]
+    ],
+    "balAcc": 0.87162669150442618,
+    "nominalValCost": 66.9799631515516,
+    "nominalValVoI": 373.0200368484484
+  },
+  {
+    "id": 37,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 1,
+    "val": [
+      [
+        4127,
+        697,
+        0
+      ],
+      [
+        123,
+        742,
+        11
+      ],
+      [
+        0,
+        81,
+        1419
+      ]
+    ],
+    "balAcc": 0.8828486865520192,
+    "nominalValCost": 81.83947401106245,
+    "nominalValVoI": 358.16052598893754
+  },
+  {
+    "id": 38,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 2,
+    "val": [
+      [
+        4128,
+        696,
+        0
+      ],
+      [
+        123,
+        730,
+        23
+      ],
+      [
+        0,
+        65,
+        1435
+      ]
+    ],
+    "balAcc": 0.88190713101160867,
+    "nominalValCost": 78.063694235282682,
+    "nominalValVoI": 361.9363057647173
+  },
+  {
+    "id": 39,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 4,
+    "val": [
+      [
+        4127,
+        697,
+        0
+      ],
+      [
+        123,
+        711,
+        42
+      ],
+      [
+        0,
+        37,
+        1463
+      ]
+    ],
+    "balAcc": 0.88083042171183656,
+    "nominalValCost": 71.410495582084025,
+    "nominalValVoI": 368.589504417916
+  },
+  {
+    "id": 40,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 2,
+    "wSD": 8,
+    "val": [
+      [
+        4128,
+        696,
+        0
+      ],
+      [
+        123,
+        681,
+        72
+      ],
+      [
+        0,
+        22,
+        1478
+      ]
+    ],
+    "balAcc": 0.87281732888071062,
+    "nominalValCost": 68.298052469640908,
+    "nominalValVoI": 371.70194753035912
+  },
+  {
+    "id": 41,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 1,
+    "val": [
+      [
+        3152,
+        1672,
+        0
+      ],
+      [
+        69,
+        804,
+        3
+      ],
+      [
+        0,
+        113,
+        1387
+      ]
+    ],
+    "balAcc": 0.83195818472326344,
+    "nominalValCost": 89.755705927294358,
+    "nominalValVoI": 350.24429407270566
+  },
+  {
+    "id": 42,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 2,
+    "val": [
+      [
+        3153,
+        1671,
+        0
+      ],
+      [
+        69,
+        796,
+        11
+      ],
+      [
+        0,
+        81,
+        1419
+      ]
+    ],
+    "balAcc": 0.836094254753629,
+    "nominalValCost": 81.83947401106245,
+    "nominalValVoI": 358.16052598893754
+  },
+  {
+    "id": 43,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 4,
+    "val": [
+      [
+        3152,
+        1672,
+        0
+      ],
+      [
+        69,
+        784,
+        23
+      ],
+      [
+        0,
+        65,
+        1435
+      ]
+    ],
+    "balAcc": 0.8350145013138266,
+    "nominalValCost": 78.063694235282682,
+    "nominalValVoI": 361.9363057647173
+  },
+  {
+    "id": 44,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 4,
+    "wSD": 8,
+    "val": [
+      [
+        3152,
+        1672,
+        0
+      ],
+      [
+        69,
+        765,
+        42
+      ],
+      [
+        0,
+        37,
+        1463
+      ]
+    ],
+    "balAcc": 0.83400689096375047,
+    "nominalValCost": 71.410495582084025,
+    "nominalValVoI": 368.589504417916
+  },
+  {
+    "id": 45,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 1,
+    "val": [
+      [
+        2194,
+        2630,
+        0
+      ],
+      [
+        31,
+        843,
+        2
+      ],
+      [
+        0,
+        136,
+        1364
+      ]
+    ],
+    "balAcc": 0.77549046245182007,
+    "nominalValCost": 95.553759725348158,
+    "nominalValVoI": 344.44624027465181
+  },
+  {
+    "id": 46,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 2,
+    "val": [
+      [
+        2197,
+        2627,
+        0
+      ],
+      [
+        31,
+        840,
+        5
+      ],
+      [
+        0,
+        103,
+        1397
+      ]
+    ],
+    "balAcc": 0.78188954012282574,
+    "nominalValCost": 87.270487442075876,
+    "nominalValVoI": 352.72951255792412
+  },
+  {
+    "id": 47,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 4,
+    "val": [
+      [
+        2195,
+        2629,
+        0
+      ],
+      [
+        31,
+        832,
+        13
+      ],
+      [
+        0,
+        72,
+        1428
+      ]
+    ],
+    "balAcc": 0.78559609108188122,
+    "nominalValCost": 79.60733577892421,
+    "nominalValVoI": 360.39266422107579
+  },
+  {
+    "id": 48,
+    "family": "RBF",
+    "hyperparameters": "Kernel=rbf, C=1, KS=1",
+    "wMD": 6,
+    "wSD": 8,
+    "val": [
+      [
+        2196,
+        2628,
+        0
+      ],
+      [
+        31,
+        814,
+        31
+      ],
+      [
+        0,
+        56,
+        1444
+      ]
+    ],
+    "balAcc": 0.78237143051863967,
+    "nominalValCost": 75.968308139896578,
+    "nominalValVoI": 364.03169186010342
+  }
+]

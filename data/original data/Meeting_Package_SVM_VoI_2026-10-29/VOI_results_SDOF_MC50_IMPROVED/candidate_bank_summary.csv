@@ -1,0 +1,49 @@
+CandidateID,Family,Hyperparameters,wMD,wSD,ValBalancedAccuracy,ValExpectedCost,ValVoI,DecisionMap
+1,Linear,"Kernel=linear, C=3",1,1,0.88561523433063,75.4849396565281,364.515060343472,predND->none | predMD->none | predSD->major
+2,Linear,"Kernel=linear, C=3",1,2,0.883621322610691,72.0078241794126,367.992175820587,predND->none | predMD->none | predSD->major
+3,Linear,"Kernel=linear, C=3",1,4,0.878044458074922,68.5055486771371,371.494451322863,predND->none | predMD->none | predSD->major
+4,Linear,"Kernel=linear, C=3",1,8,0.861557395670051,67.5749237465122,372.425076253488,predND->none | predMD->none | predSD->major
+5,Linear,"Kernel=linear, C=3",2,1,0.869328736833337,81.6547698263583,358.345230173642,predND->none | predMD->none | predSD->major
+6,Linear,"Kernel=linear, C=3",2,2,0.868034977320399,75.7380199096083,364.261980090392,predND->none | predMD->none | predSD->major
+7,Linear,"Kernel=linear, C=3",2,4,0.86686602754871,71.7319519035403,368.26804809646,predND->none | predMD->none | predSD->major
+8,Linear,"Kernel=linear, C=3",2,8,0.860548225387522,68.5055486771371,371.494451322863,predND->none | predMD->none | predSD->major
+9,Linear,"Kernel=linear, C=3",4,1,0.821855675958109,87.7310639026523,352.268936097348,predND->none | predMD->none | predSD->major
+10,Linear,"Kernel=linear, C=3",4,2,0.823294637921504,81.6547698263583,358.345230173642,predND->none | predMD->none | predSD->major
+11,Linear,"Kernel=linear, C=3",4,4,0.822000878408566,75.7380199096083,364.261980090392,predND->none | predMD->none | predSD->major
+12,Linear,"Kernel=linear, C=3",4,8,0.820229188910849,72.0078241794126,367.992175820587,predND->none | predMD->none | predSD->major
+13,Linear,"Kernel=linear, C=3",6,1,0.757881520858417,96.5888727604612,343.411127239539,predND->none | predMD->none | predSD->major
+14,Linear,"Kernel=linear, C=3",6,2,0.766586845074475,85.5217176933061,354.478282306694,predND->none | predMD->none | predSD->major
+15,Linear,"Kernel=linear, C=3",6,4,0.766048948560091,79.0760152476037,360.923984752396,predND->none | predMD->none | predSD->major
+16,Linear,"Kernel=linear, C=3",6,8,0.767132662410929,73.7361699077584,366.263830092242,predND->none | predMD->none | predSD->major
+17,Poly2,"Kernel=poly2, C=1, KS=1",1,1,0.891778663758831,76.8210849926734,363.178915007327,predND->none | predMD->none | predSD->major
+18,Poly2,"Kernel=poly2, C=1, KS=1",1,2,0.890168313682728,70.4437586153471,369.556241384653,predND->none | predMD->none | predSD->major
+19,Poly2,"Kernel=poly2, C=1, KS=1",1,4,0.883035893591404,68.7130448846333,371.286955115367,predND->none | predMD->none | predSD->major
+20,Poly2,"Kernel=poly2, C=1, KS=1",1,8,0.871051114291556,67.9922841638726,372.007715836127,predND->none | predMD->none | predSD->major
+21,Poly2,"Kernel=poly2, C=1, KS=1",2,1,0.884817889244796,80.0907042622927,359.909295737707,predND->none | predMD->none | predSD->major
+22,Poly2,"Kernel=poly2, C=1, KS=1",2,2,0.882809998712677,76.8210849926734,363.178915007327,predND->none | predMD->none | predSD->major
+23,Poly2,"Kernel=poly2, C=1, KS=1",2,4,0.881199648636574,70.4437586153471,369.556241384653,predND->none | predMD->none | predSD->major
+24,Poly2,"Kernel=poly2, C=1, KS=1",2,8,0.874067228545249,68.7130448846333,371.286955115367,predND->none | predMD->none | predSD->major
+25,Poly2,"Kernel=poly2, C=1, KS=1",4,1,0.841180528105288,89.7784979500864,350.221502049914,predND->none | predMD->none | predSD->major
+26,Poly2,"Kernel=poly2, C=1, KS=1",4,2,0.846803054741513,80.0907042622927,359.909295737707,predND->none | predMD->none | predSD->major
+27,Poly2,"Kernel=poly2, C=1, KS=1",4,4,0.845278856857266,76.8210849926734,363.178915007327,predND->none | predMD->none | predSD->major
+28,Poly2,"Kernel=poly2, C=1, KS=1",4,8,0.843599407831467,70.4437586153471,369.556241384653,predND->none | predMD->none | predSD->major
+29,Poly2,"Kernel=poly2, C=1, KS=1",6,1,0.745201307011366,94.2883584599469,345.711641540053,predND->none | predMD->none | predSD->major
+30,Poly2,"Kernel=poly2, C=1, KS=1",6,2,0.751393087833284,86.0050861766746,353.994913823325,predND->none | predMD->none | predSD->major
+31,Poly2,"Kernel=poly2, C=1, KS=1",6,4,0.753784865626207,78.433102604691,361.566897395309,predND->none | predMD->none | predSD->major
+32,Poly2,"Kernel=poly2, C=1, KS=1",6,8,0.751716682947515,74.4726186442071,365.527381355793,predND->none | predMD->none | predSD->major
+33,RBF,"Kernel=rbf, C=1, KS=1",1,1,0.890527461626419,78.0864862580747,361.913513741925,predND->none | predMD->none | predSD->major
+34,RBF,"Kernel=rbf, C=1, KS=1",1,2,0.889588950226039,71.410495582084,368.589504417916,predND->none | predMD->none | predSD->major
+35,RBF,"Kernel=rbf, C=1, KS=1",1,4,0.881852253193697,68.2980524696409,371.701947530359,predND->none | predMD->none | predSD->major
+36,RBF,"Kernel=rbf, C=1, KS=1",1,8,0.871626691504426,66.9799631515516,373.020036848448,predND->none | predMD->none | predSD->major
+37,RBF,"Kernel=rbf, C=1, KS=1",2,1,0.882848686552019,81.8394740110624,358.160525988938,predND->none | predMD->none | predSD->major
+38,RBF,"Kernel=rbf, C=1, KS=1",2,2,0.881907131011609,78.0636942352827,361.936305764717,predND->none | predMD->none | predSD->major
+39,RBF,"Kernel=rbf, C=1, KS=1",2,4,0.880830421711837,71.410495582084,368.589504417916,predND->none | predMD->none | predSD->major
+40,RBF,"Kernel=rbf, C=1, KS=1",2,8,0.872817328880711,68.2980524696409,371.701947530359,predND->none | predMD->none | predSD->major
+41,RBF,"Kernel=rbf, C=1, KS=1",4,1,0.831958184723263,89.7557059272944,350.244294072706,predND->none | predMD->none | predSD->major
+42,RBF,"Kernel=rbf, C=1, KS=1",4,2,0.836094254753629,81.8394740110624,358.160525988938,predND->none | predMD->none | predSD->major
+43,RBF,"Kernel=rbf, C=1, KS=1",4,4,0.835014501313827,78.0636942352827,361.936305764717,predND->none | predMD->none | predSD->major
+44,RBF,"Kernel=rbf, C=1, KS=1",4,8,0.83400689096375,71.410495582084,368.589504417916,predND->none | predMD->none | predSD->major
+45,RBF,"Kernel=rbf, C=1, KS=1",6,1,0.77549046245182,95.5537597253482,344.446240274652,predND->none | predMD->none | predSD->major
+46,RBF,"Kernel=rbf, C=1, KS=1",6,2,0.781889540122826,87.2704874420759,352.729512557924,predND->none | predMD->none | predSD->major
+47,RBF,"Kernel=rbf, C=1, KS=1",6,4,0.785596091081881,79.6073357789242,360.392664221076,predND->none | predMD->none | predSD->major
+48,RBF,"Kernel=rbf, C=1, KS=1",6,8,0.78237143051864,75.9683081398966,364.031691860103,predND->none | predMD->none | predSD->major

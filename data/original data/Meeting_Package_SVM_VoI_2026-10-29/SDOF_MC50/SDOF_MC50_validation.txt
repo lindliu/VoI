@@ -1,0 +1,10 @@
+SDOF MC50 validation report
+Rows: 30000
+Realisations: 50
+Matched groups per realisation: 200
+Rows per matched group: 3
+Features: 13
+Peak tolerance pass rate: 0.933000
+Mean absolute peak error [Hz]: 0.048386
+Maximum absolute peak error [Hz]: 0.290932
+Total elapsed [min]: 6.375

@@ -1,0 +1,13 @@
+{
+  "description": "Illustrative engineering scenario. Prior and cost rows 0/2/4 supplied by the user; intermediate action rows 1/3 are assumed for this experiment, not calibrated fees.",
+  "state_names": ["loss < 2%", "2% <= loss < 5%", "5% <= loss < 15%", "15% <= loss < 25%", "loss >= 25%"],
+  "action_names": ["none", "light", "minor", "moderate", "major"],
+  "prior": [0.95, 0.02, 0.02, 0.009, 0.001],
+  "cost": [
+    [0, 10000, 30000, 100000, 400000],
+    [1000, 3000, 15000, 75000, 250000],
+    [2000, 5000, 7000, 50000, 100000],
+    [5000, 8000, 10000, 12000, 50000],
+    [8000, 10000, 13000, 16000, 20000]
+  ]
+}

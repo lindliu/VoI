@@ -1,0 +1,37 @@
+{
+  "FeatureNames": [
+    "log_f_peak",
+    "f_selected",
+    "e_high",
+    "spectral_centroid",
+    "relative_bandwidth",
+    "log_a_peak"
+  ],
+  "NDThreshold": 0.02,
+  "SDThreshold": 0.15,
+  "Prior": [
+    0.995,
+    0.004,
+    0.001
+  ],
+  "CostMatrix": [
+    [
+      0,
+      10000,
+      400000
+    ],
+    [
+      2000,
+      5000,
+      100000
+    ],
+    [
+      8000,
+      15000,
+      20000
+    ]
+  ],
+  "CandidateCount": 48,
+  "TraditionalCandidateID": 17,
+  "VoICandidateID": 36
+}

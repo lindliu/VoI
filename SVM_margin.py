@@ -1,0 +1,198 @@
+"""Three cost-sensitive action models; reuse SVM.py's data and reporting.
+
+Scores represent ACTIONS (class IDs for the five-class classification option).
+For state s, a*(s)=argmin_a COST[a,s], and regret D[a,s]=COST[a,s]-min COST[:,s].
+train_action() loss = ||W||^2/2 + C * sum_i (prior[s_i]/q[s_i]) *
+       sum_a (D[a,s_i]/cost_scale) * max(0, 1+f_a(x_i)-f_a*(s_i)(x_i))^2.
+q is the training-state frequency. This is a convex cost-sensitive surrogate,
+not the exact discrete decision cost. C controls regularization, not fees.
+
+train_cost() fits target-prior-weighted action costs with a fixed RBF feature map.
+Its returned scores are negative normalized costs, compatible with predict().
+train_prob() learns a linear softmax action policy from expected regret.
+Use --classes 5 for SDOF_MC50_5class; the default remains three states.
+"""
+
+import argparse
+
+import numpy as np
+from scipy.optimize import minimize
+from sklearn.kernel_approximation import Nystroem
+
+from SVM import COST, PRIOR, data_config, load_data, posterior_cost
+
+
+def train_action(X, y, C=1.0, prior=PRIOR, cost=COST):
+    """Fit linear action scores; return (weights, bias, mean, std)."""
+    mu, sigma = X.mean(axis=0), X.std(axis=0, ddof=1)
+    sigma[sigma < np.finfo(float).eps] = 1
+    Z = (X - mu) / sigma
+    n, d = Z.shape
+    k = cost.shape[0]
+    best = cost.argmin(axis=0)[y]  # cheapest action if the true state is known
+    regret = (cost - cost.min(axis=0)).T[y] / cost.max()
+    weight = prior[y]  / (np.bincount(y, minlength=len(prior))[y] / n)
+    penalty = C * weight[:, None] * regret
+
+    def objective(params):
+        W, b = params[:k*d].reshape(d, k), params[k*d:]
+        scores = Z @ W + b
+        hinge = np.maximum(0, 1 + scores - scores[np.arange(n), best, None])
+        value = 0.5 * np.sum(W * W) + np.sum(penalty * hinge**2)
+        grad_scores = 2 * penalty * hinge
+        grad_scores[np.arange(n), best] -= grad_scores.sum(axis=1)
+        grad = np.r_[(W + Z.T @ grad_scores).ravel(), grad_scores.sum(axis=0)]
+        return value, grad
+
+    result = minimize(objective, np.zeros(k*d + k), jac=True, method="L-BFGS-B",
+                      options={"maxiter": 2000, "ftol": 1e-12, "gtol": 1e-7})
+    if not result.success:
+        raise RuntimeError(result.message)
+    return result.x[:k*d].reshape(d, k), result.x[k*d:], mu, sigma
+
+
+def train_cost(X, y, C=1.0, prior=PRIOR, cost=COST, gamma=0.3, n_components=256):
+    """Fit negative action costs; return (weights, bias, mean, std, feature_map).
+
+    Replace train_action()'s regret-weighted margin loss with prior-weighted MSE.
+    A Nyström RBF map addresses the limited capacity of linear cost regression.
+    Fit both standardizations and the feature map on the supplied training data.
+    Negative cost targets let predict() select the cheapest action by argmax.
+    This mean loss has a separate C grid (10, 1000, 100000).
+    An exact Hessian avoids slow L-BFGS convergence for correlated RBF features.
+    """
+    mu, sigma = X.mean(axis=0), X.std(axis=0, ddof=1)
+    sigma[sigma < np.finfo(float).eps] = 1
+    Z = (X - mu) / sigma
+    feature_map = Nystroem(kernel="rbf", gamma=gamma,
+                          n_components=min(n_components, len(X)), random_state=42)
+    Z = feature_map.fit_transform(Z)
+    feature_mu, feature_sigma = Z.mean(axis=0), Z.std(axis=0, ddof=1)
+    feature_sigma[feature_sigma < np.finfo(float).eps] = 1
+    Z = (Z - feature_mu) / feature_sigma
+    n, d = Z.shape
+    k = cost.shape[0]
+    targets = -cost.T[y] / max(1.0, np.abs(cost).max())
+    weight = prior[y] / (np.bincount(y, minlength=len(prior))[y] / n)
+    penalty = (C / (2 * n)) * weight[:, None]
+
+    # The MSE is quadratic: its Hessian is constant, with no bias penalty.
+    design = np.column_stack([Z, np.ones(n)])
+    curvature = (C / n) * (design.T @ (weight[:, None] * design))
+    curvature[np.arange(d), np.arange(d)] += 1
+    hessian = np.kron(curvature, np.eye(k))
+
+    def objective(params):
+        W, b = params[:k*d].reshape(d, k), params[k*d:]
+        scores = Z @ W + b
+        residual = scores - targets
+        value = 0.5 * np.sum(W * W) + np.sum(penalty * residual**2)
+        grad_scores = 2 * penalty * residual
+        grad = np.r_[(W + Z.T @ grad_scores).ravel(), grad_scores.sum(axis=0)]
+        return value, grad
+
+    result = minimize(objective, np.zeros(k*d + k), jac=True,
+                      hess=lambda params: hessian, method="trust-exact",
+                      options={"maxiter": 100, "gtol": 1e-8})
+    if not result.success:
+        raise RuntimeError(result.message)
+    # Fold feature standardization into the coefficients for predict().
+    W = result.x[:k*d].reshape(d, k) / feature_sigma[:, None]
+    b = result.x[k*d:] - feature_mu @ W
+    return W, b, mu, sigma, feature_map
+
+
+def train_prob(X, y, C=1.0, prior=PRIOR, cost=COST, temperature=1.0):
+    """Fit a linear softmax action policy using true action costs.
+
+    Minimize ||W||^2/2 + C * mean((prior[y]/q[y]) * E_action[regret/K]).
+    Subtracting each state's minimum cost leaves the policy gradient unchanged.
+    K=max(EVPI, 1) scales the decision benefit instead of the largest rare loss;
+    the old max(cost) scale made regularization dominate for C <= 100.
+    This nonconvex mean loss uses its own validation grid, up to C=10000.
+    Return (weights, bias, mean, std), compatible with predict().
+    """
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError("temperature must be finite and positive")
+    mu, sigma = X.mean(axis=0), X.std(axis=0, ddof=1)
+    sigma[sigma < np.finfo(float).eps] = 1
+    Z = (X - mu) / sigma
+    n, d = Z.shape
+    k = cost.shape[0]
+    minimum_cost = cost.min(axis=0)
+    evpi = np.min(cost @ prior) - minimum_cost @ prior
+    costs = (cost - minimum_cost).T[y] / max(float(evpi), 1.0)
+    weight = prior[y] / (np.bincount(y, minlength=len(prior))[y] / n)
+
+    def objective(params):
+        W, b = params[:k*d].reshape(d, k), params[k*d:]
+        scores = (Z @ W + b) / temperature
+        scores -= scores.max(axis=1, keepdims=True)
+        probabilities = np.exp(scores)
+        probabilities /= probabilities.sum(axis=1, keepdims=True)
+        expected_cost = np.sum(probabilities * costs, axis=1)
+        value = 0.5 * np.sum(W * W) + C * np.mean(weight * expected_cost)
+        grad_scores = ((C / (n * temperature)) * weight[:, None]
+                       * probabilities * (costs - expected_cost[:, None]))
+        grad = np.r_[(W + Z.T @ grad_scores).ravel(), grad_scores.sum(axis=0)]
+        return value, grad
+
+    result = minimize(objective, np.zeros(k*d + k), jac=True, method="L-BFGS-B",
+                      options={"maxiter": 2000, "ftol": 1e-12, "gtol": 1e-7})
+    if not result.success:
+        raise RuntimeError(result.message)
+    return result.x[:k*d].reshape(d, k), result.x[k*d:], mu, sigma
+
+
+def predict(fitted, X):
+    """Return action/class IDs directly, without a second Bayes remapping."""
+    W, b, mu, sigma = fitted[:4]
+    Z = (X - mu) / sigma
+    if len(fitted) == 5:
+        Z = fitted[4].transform(Z)
+    return (Z @ W + b).argmax(axis=1)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--classes", type=int, choices=(3, 5), default=5)
+    parser.add_argument("--config", help="JSON with prior and action-by-state cost matrix")
+    parser.add_argument("--method", choices=("action", "cost", "prob"), default="action")
+    args = parser.parse_args()
+    path, prior, cost = data_config(args.classes, args.config)
+    actions = np.arange(cost.shape[0])
+    data = load_data(path)
+    Xtrain, ytrain = data["TRAIN"]
+    Xval, yval = data["VALIDATION"]
+    Xtest, ytest = data["TEST"]
+
+    trainer = {"action": train_action, "cost": train_cost, "prob": train_prob}[args.method]
+    grids = {train_action: (0.1, 1, 10, 100),
+             train_cost: (10, 1000, 100000),
+             train_prob: (0.1, 1, 10, 100, 1000, 10000)}
+    # Identity mapping: all three models already output actions. Keep the
+    # original alpha=0.5 reporting convention for comparison with SVM.py.
+    candidates = []
+    print(f"States={len(prior)}, actions={len(actions)}")
+    for C in grids[trainer]:
+        val = posterior_cost(yval, predict(trainer(Xtrain, ytrain, C, prior=prior, cost=cost), Xval),
+                             prior=prior, cost=cost, actions=actions)
+        candidates.append((C, val))
+        print(f"C={C:g}: VAL cost={val['expected_cost']:.2f}, "
+              f"VoI={val['voi']:.2f}", flush=True)
+
+    C, val = min(candidates, key=lambda item: item[1]["expected_cost"])
+    fitted = trainer(np.concatenate([Xtrain, Xval]), np.concatenate([ytrain, yval]), C,
+                     prior=prior, cost=cost)
+    test = posterior_cost(ytest, predict(fitted, Xtest), prior=prior, cost=cost, actions=actions)
+    print(f"\n{trainer.__name__}: C={C:g}; direct outputs={actions}")
+    print("TEST counts [true-state rows, action columns]:")
+    print(test["confusion"])
+    M = test["confusion"]
+    print(f"TEST cost={test['expected_cost']:.2f}, VoI={test['voi']:.2f}")
+    if args.classes == 5 and np.array_equal(cost.argmin(axis=0), actions):
+        print(f"TEST accuracy={test['accuracy']:.2%}, BA={test['balanced_accuracy']:.2%}")
+        print("TEST recall by class:", np.diag(M) / M.sum(axis=1))
+    raw_cost = float(np.sum(prior * np.sum(M * cost.T, axis=1) / M.sum(axis=1)))
+    print(f"TEST empirical cost (without smoothing)={raw_cost:.2f}, "
+          f"VoI={np.min(cost @ prior) - raw_cost:.2f}")
