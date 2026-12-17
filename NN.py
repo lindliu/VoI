@@ -1,8 +1,8 @@
 """Small PyTorch MLP with cost, action-margin or policy-probability loss.
 
 Reuse SVM.py's features, splits, prior, costs and alpha=0.5 reporting.
-Run NN.py --loss cost (default), --loss action, or --loss prob.
-Add --classes 5 for SDOF_MC50_5class, with engineering priors/costs in --config.
+Run NN.py --loss action (default), --loss cost, or --loss prob.
+Use --classes 3 or 5 (default 5), with optional priors/costs in --config.
 All losses use prior-weighted sample means; Adam weight_decay sets regularization.
 """
 
@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from SVM import COST, PRIOR, data_config, load_data, posterior_cost
+from SVM import COST, PRIOR, data_config, format_metrics, load_data, posterior_cost
 
 
 def train(X, y, lr=0.003, weight_decay=0.0, epochs=1000, validation=None,
@@ -62,7 +62,7 @@ def train(X, y, lr=0.003, weight_decay=0.0, epochs=1000, validation=None,
                 scores = model(V)
                 actions = scores.argmax(1).numpy()
             value = posterior_cost(yval, actions, prior=prior, cost=cost,
-                                   actions=np.arange(cost.shape[0]))["expected_cost"]
+                                   direct_actions=True)["expected_cost"]
             if value < best_value:
                 best_value, best_epoch = value, epoch
                 best_state = deepcopy(model.state_dict())
@@ -104,7 +104,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     loss_type = args.loss
     path, prior, cost = data_config(args.classes, args.config)
-    actions = np.arange(cost.shape[0])
     torch.set_num_threads(1)  # This small CPU network needs little parallelism.
     data = load_data(path)
     Xtrain, ytrain = data["TRAIN"]
@@ -115,33 +114,35 @@ if __name__ == "__main__":
     for lr, decay in product((0.001, 0.003), (0.0, 0.0001)):
         fitted = train(Xtrain, ytrain, lr, decay, validation=(Xval, yval), loss_type=loss_type,
                        prior=prior, cost=cost)
-        val = posterior_cost(yval, predict(fitted, Xval), prior=prior, cost=cost, actions=actions)
+        val = posterior_cost(yval, predict(fitted, Xval), prior=prior, cost=cost, direct_actions=True)
         candidates.append(dict(lr=lr, weight_decay=decay, epochs=fitted[3],
+                               validation_state_ba=val["state_ba"], validation_action_ba=val["action_ba"],
                                validation_cost=val["expected_cost"]))
         print(f"lr={lr:g}, decay={decay:g}, epoch={fitted[3]}: "
-              f"VAL cost={val['expected_cost']:.2f}, VoI={val['voi']:.2f}", flush=True)
+              f"VAL {format_metrics(val)}", flush=True)
 
     selected = min(candidates, key=lambda row: row["validation_cost"])
     fitted = train(np.concatenate([Xtrain, Xval]), np.concatenate([ytrain, yval]),
                    lr=selected["lr"], weight_decay=selected["weight_decay"],
                    epochs=selected["epochs"], loss_type=loss_type, prior=prior, cost=cost)
-    test = posterior_cost(ytest, predict(fitted, Xtest), prior=prior, cost=cost, actions=actions)
+    test = posterior_cost(ytest, predict(fitted, Xtest), prior=prior, cost=cost, direct_actions=True)
     M = test["confusion"]
     raw_cost = float(np.sum(prior * np.sum(M * cost.T, axis=1) / M.sum(axis=1)))
-    print(f"\nMLP {Xtrain.shape[1]}->32->32->{len(actions)}, "
-          f"states={len(prior)}, loss={loss_type}: {selected}; seed=42")
+    print(f"\nMLP {Xtrain.shape[1]}->32->32->{cost.shape[0]}, "
+          f"states={len(prior)}, loss={loss_type}, seed=42")
+    print(f"Selected lr={selected['lr']:g}, decay={selected['weight_decay']:g}, "
+          f"epochs={selected['epochs']}")
     print("TEST counts [true-state rows, action columns]:\n", M)
-    print(f"TEST cost={test['expected_cost']:.2f}, VoI={test['voi']:.2f}")
-    if args.classes == 5 and np.array_equal(cost.argmin(axis=0), actions):
-        print(f"TEST accuracy={test['accuracy']:.2%}, BA={test['balanced_accuracy']:.2%}")
-        print("TEST recall by class:", np.diag(M) / M.sum(axis=1))
+    print(f"TEST action accuracy={test['accuracy']:.2%}, {format_metrics(test)}")
+    print("TEST action recall by state:", test["action_recall"])
     print(f"TEST empirical cost (without smoothing)={raw_cost:.2f}")
-    report = dict(architecture=[Xtrain.shape[1], 32, 32, len(actions)], classes=args.classes,
+    report = dict(architecture=[Xtrain.shape[1], 32, 32, cost.shape[0]], classes=args.classes,
                   prior=prior.tolist(), cost=cost.tolist(),
                   loss_type=loss_type, seed=42, max_epochs=1000,
                   candidates=candidates, selected=selected,
                   test_cost=test["expected_cost"], test_voi=test["voi"],
-                  test_accuracy=test["accuracy"], test_balanced_accuracy=test["balanced_accuracy"],
+                  test_state_ba=test["state_ba"], test_action_ba=test["action_ba"],
+                  test_accuracy=test["accuracy"], test_balanced_accuracy=test["action_ba"],
                   test_raw_cost=raw_cost, test_confusion=M.tolist())
     suffix = "_5class" if args.classes == 5 else ""
     output = Path(__file__).parent / "experiments" / "2026-11-03" / f"nn_{loss_type}{suffix}_results.json"

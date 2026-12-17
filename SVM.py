@@ -1,10 +1,12 @@
 """SDOF SVM + Bayes decision; run with D:\\Projects\\.venv\\Scripts\\python.exe SVM.py.
 
-States: 0=ND, 1=MD, 2=SD. Actions: 0=none, 1=minor, 2=major.
+Use --classes 3 or 5 (default 3).
+Five-state priors and action costs come from cost_5class.json or --config.
 Python counterpart of the MATLAB workflow; solver/decoding differences mean
 the selected models and numbers need not exactly match MATLAB.
 """
 
+import argparse
 from itertools import product
 import json
 from pathlib import Path
@@ -69,11 +71,18 @@ def load_data(path=DATA):
             for s in ("TRAIN", "VALIDATION", "TEST")}
 
 
-def train(X, y, family="RBF", wMD=1, wSD=8):
-    """Fit a weighted SVM; return (model, training mean, training std)."""
+def train(X, y, family="RBF", wMD=1, wSD=8, classes=3):
+    """Fit a weighted state classifier; return (model, training mean, std).
+
+    Five states split MD into 1/2 and SD into 3/4. Share each group's extra
+    weight to retain the original 48 candidates; balance each class separately.
+    """
+    if classes not in (3, 5):
+        raise ValueError("classes must be 3 or 5")
     mu, sigma = X.mean(axis=0), X.std(axis=0, ddof=1)
     sigma[sigma < np.finfo(float).eps] = 1
-    weights = np.array([1, wMD, wSD])[y] * len(y) / (3 * np.bincount(y)[y])
+    class_weights = np.array([1, wMD, wSD] if classes == 3 else [1, wMD, wMD, wSD, wSD])
+    weights = class_weights[y] * len(y) / (classes * np.bincount(y, minlength=classes)[y])
     model = SVC(kernel={"Linear": "linear", "Poly2": "poly", "RBF": "rbf"}[family],
                 C=3 if family == "Linear" else 1, degree=2, gamma=1, coef0=1)
     model.fit((X - mu) / sigma, y, sample_weight=weights)
@@ -81,20 +90,24 @@ def train(X, y, family="RBF", wMD=1, wSD=8):
 
 
 def predict(fitted, X):
-    """Return predicted states (0/1/2), using training-set scaling."""
+    """Return predicted state IDs, using training-set scaling."""
     model, mu, sigma = fitted
     return model.predict((X - mu) / sigma)
 
 
-def posterior_cost(y_true, y_pred, prior=PRIOR, cost=COST, actions=None, alpha=0.5):
-    """Estimate likelihood/posterior and cost; pass validation actions for TEST.
+def posterior_cost(y_true, y_pred, prior=PRIOR, cost=COST, actions=None, alpha=0.5,
+                   *, direct_actions=False):
+    """Evaluate state labels or direct actions, with BA averaged over true states.
 
-    likelihood: rows=true states, columns=predictions.
-    posterior: rows=predictions, columns=true states.
-    action_costs: rows=predictions, columns=actions.
+    For state predictions, learn the label-to-action mapping on validation
+    and pass it as actions on test. Direct actions bypass this mapping and
+    have state_ba=None. Both BA metrics use unsmoothed counts.
     """
-    # Predictions can be states, or direct actions (not necessarily as many as states).
-    outputs = len(prior) if actions is None else len(actions)
+    if direct_actions:
+        if actions is not None:
+            raise ValueError("Direct actions do not require a label-to-action mapping")
+        actions = np.arange(cost.shape[0])
+    outputs = cost.shape[0] if direct_actions else len(prior)
     M = np.zeros((len(prior), outputs), dtype=int)
     np.add.at(M, (y_true, y_pred), 1)
     likelihood = (M + alpha) / (M + alpha).sum(axis=1, keepdims=True)
@@ -103,38 +116,70 @@ def posterior_cost(y_true, y_pred, prior=PRIOR, cost=COST, actions=None, alpha=0
     action_costs = posterior @ cost.T
     actions = action_costs.argmin(axis=1) if actions is None else np.asarray(actions)
     expected_cost = float(np.sum(joint * cost[actions, :].T))
-    return dict(confusion=M, likelihood=likelihood, posterior=posterior,
+
+    # Several predicted labels can lead to the same intervention.
+    action_counts = np.zeros_like(cost.T, dtype=int)
+    for label, action in enumerate(actions):
+        action_counts[:, action] += M[:, label]
+    totals = M.sum(axis=1)
+    present = totals > 0
+    state_ba = None if direct_actions else float(np.mean(np.diag(M)[present] / totals[present]))
+    # Count every least-cost action, including ties and non-diagonal optima.
+    optimal = (cost == cost.min(axis=0)).T
+    action_hits = (action_counts * optimal).sum(axis=1)
+    action_recall = action_hits / np.where(present, totals, np.nan)
+    action_ba = float(action_recall[present].mean())
+    correct = action_hits.sum() if direct_actions else np.trace(M)
+    return dict(confusion=M, action_confusion=action_counts, likelihood=likelihood, posterior=posterior,
                 action_costs=action_costs, actions=actions,
                 expected_cost=expected_cost,
                 voi=float(np.min(cost @ prior) - expected_cost),
-                accuracy=float(np.trace(M) / M.sum()) if M.shape[0] == M.shape[1] else np.nan,
-                balanced_accuracy=float(np.mean(np.diag(M) / M.sum(axis=1)))
-                if M.shape[0] == M.shape[1] else np.nan)
+                state_ba=state_ba, action_ba=action_ba, action_recall=action_recall,
+                accuracy=float(correct / M.sum()),
+                balanced_accuracy=action_ba if direct_actions else state_ba)  # legacy key
+
+
+def format_metrics(result):
+    """Use the same BA labels and percentage scale for validation and test."""
+    state = "N/A" if result["state_ba"] is None else f"{result['state_ba']:.2%}"
+    return (f"BA_S={state}, BA_A={result['action_ba']:.2%}, "
+            f"cost={result['expected_cost']:.2f}, VoI={result['voi']:.2f}")
 
 
 if __name__ == "__main__":
-    data = load_data()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--classes", type=int, choices=(3, 5), default=3)
+    parser.add_argument("--config", help="JSON with prior and action-by-state cost matrix")
+    args = parser.parse_args()
+    path, prior, cost = data_config(args.classes, args.config)
+    data = load_data(path)
     Xtrain, ytrain = data["TRAIN"]
     Xval, yval = data["VALIDATION"]
     Xtest, ytest = data["TEST"]
+    print(f"States={len(prior)}, actions={cost.shape[0]}", flush=True)
+    if args.classes == 5:
+        print("Candidate weights: [1, wMD, wMD, wSD, wSD]; each class is frequency-balanced.", flush=True)
     candidates = []
     for config in product(("Linear", "Poly2", "RBF"), (1, 2, 4, 6), (1, 2, 4, 8)):
-        val = posterior_cost(yval, predict(train(Xtrain, ytrain, *config), Xval))
+        val = posterior_cost(yval, predict(train(Xtrain, ytrain, *config, classes=args.classes), Xval),
+                             prior=prior, cost=cost)
         candidates.append((config, val))
-        print(f"Candidate {len(candidates):2}/48 {config}: "
-              f"BA={val['balanced_accuracy']:.4f}, cost={val['expected_cost']:.2f}",
-              flush=True)
+        print(f"Candidate {len(candidates):2}/48 {config}: VAL {format_metrics(val)}", flush=True)
 
     selected = {
-        "Traditional": max(candidates, key=lambda item: item[1]["balanced_accuracy"]),
+        "Traditional": max(candidates, key=lambda item: item[1]["state_ba"]),
         "VoI": min(candidates, key=lambda item: item[1]["expected_cost"]),
     }
     Xdev, ydev = np.concatenate([Xtrain, Xval]), np.concatenate([ytrain, yval])
     for name, (config, val) in selected.items():
-        fitted = train(Xdev, ydev, *config)
-        test = posterior_cost(ytest, predict(fitted, Xtest), actions=val["actions"])
+        fitted = train(Xdev, ydev, *config, classes=args.classes)
+        test = posterior_cost(ytest, predict(fitted, Xtest), prior=prior, cost=cost,
+                              actions=val["actions"])
         print(f"\n{name}: {config}; validation actions={val['actions']}")
         print("Validation posterior [prediction rows, true-state columns]:")
         print(np.round(val["posterior"], 6))
-        print(f"TEST BA={test['balanced_accuracy']:.4f}, "
-              f"cost={test['expected_cost']:.2f}, VoI={test['voi']:.2f}")
+        print("TEST counts [true-state rows, predicted-state columns]:")
+        print(test["confusion"])
+        print("TEST counts [true-state rows, action columns]:")
+        print(test["action_confusion"])
+        print(f"TEST state accuracy={test['accuracy']:.2%}, {format_metrics(test)}")
