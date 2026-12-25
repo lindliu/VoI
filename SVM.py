@@ -1,6 +1,7 @@
 """SDOF SVM + Bayes decision; run with D:\\Projects\\.venv\\Scripts\\python.exe SVM.py.
 
 Use --classes 3 or 5 (default 3).
+Use --decision score-based for logistic calibration instead of the default label-based rule.
 Five-state priors and action costs come from cost_5class.json or --config.
 Python counterpart of the MATLAB workflow; solver/decoding differences mean
 the selected models and numbers need not exactly match MATLAB.
@@ -13,6 +14,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import balanced_accuracy_score, confusion_matrix
+from sklearn.model_selection import GroupKFold
 from sklearn.svm import SVC
 
 DATA = (Path(__file__).parent / "data/original data"
@@ -95,6 +99,21 @@ def predict(fitted, X):
     return model.predict((X - mu) / sigma)
 
 
+def svm_scores(fitted, X):
+    model, mu, sigma = fitted
+    return model.decision_function((X - mu) / sigma)
+
+
+def calibrated_posterior(cal_scores, cal_y, scores, prior):
+    """Fit on unweighted calibration data, then replace its state frequencies by the engineering prior."""
+    q = np.bincount(cal_y, minlength=len(prior)) / len(cal_y)
+    if np.any(q == 0):
+        raise ValueError("Each calibration fold must contain every state")
+    calibrator = LogisticRegression(max_iter=1000).fit(cal_scores, cal_y)
+    p = calibrator.predict_proba(scores) * (prior / q)
+    return p / p.sum(axis=1, keepdims=True)
+
+
 def posterior_cost(y_true, y_pred, prior=PRIOR, cost=COST, actions=None, alpha=0.5,
                    *, direct_actions=False):
     """Evaluate state labels or direct actions, with BA averaged over true states.
@@ -139,6 +158,19 @@ def posterior_cost(y_true, y_pred, prior=PRIOR, cost=COST, actions=None, alpha=0
                 balanced_accuracy=action_ba if direct_actions else state_ba)  # legacy key
 
 
+def score_cost(y_true, pred, posterior, prior, cost):
+    """Keep the original SVM state metrics, but choose an action for each sample."""
+    risks = posterior @ cost.T
+    actions = risks.argmin(axis=1)
+    decisions = posterior_cost(y_true, actions, prior, cost, direct_actions=True)
+    return dict(confusion=confusion_matrix(y_true, pred, labels=np.arange(len(prior))),
+                state_ba=balanced_accuracy_score(y_true, pred), accuracy=np.mean(y_true == pred),
+                posterior=posterior, actions=actions,
+                action_costs=risks, action_confusion=decisions["action_confusion"],
+                action_ba=decisions["action_ba"], expected_cost=decisions["expected_cost"],
+                voi=decisions["voi"])
+
+
 def format_metrics(result):
     """Use the same BA labels and percentage scale for validation and test."""
     state = "N/A" if result["state_ba"] is None else f"{result['state_ba']:.2%}"
@@ -149,6 +181,7 @@ def format_metrics(result):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--classes", type=int, choices=(3, 5), default=3)
+    parser.add_argument("--decision", choices=("label-based", "score-based"), default="label-based")
     parser.add_argument("--config", help="JSON with prior and action-by-state cost matrix")
     args = parser.parse_args()
     path, prior, cost = data_config(args.classes, args.config)
@@ -156,13 +189,29 @@ if __name__ == "__main__":
     Xtrain, ytrain = data["TRAIN"]
     Xval, yval = data["VALIDATION"]
     Xtest, ytest = data["TEST"]
+    score_based = args.decision == "score-based"
+    if score_based:
+        meta = pd.read_csv(path, usecols=["split", "realization_id"])
+        groups = meta.loc[meta.split.str.upper() == "VALIDATION", "realization_id"]
+        folds = list(GroupKFold(4).split(Xval, yval, groups))
+        print("Score-based decisions: logistic calibration with engineering prior correction.")
     print(f"States={len(prior)}, actions={cost.shape[0]}", flush=True)
     if args.classes == 5:
         print("Candidate weights: [1, wMD, wMD, wSD, wSD]; each class is frequency-balanced.", flush=True)
     candidates = []
     for config in product(("Linear", "Poly2", "RBF"), (1, 2, 4, 6), (1, 2, 4, 8)):
-        val = posterior_cost(yval, predict(train(Xtrain, ytrain, *config, classes=args.classes), Xval),
-                             prior=prior, cost=cost)
+        fitted = train(Xtrain, ytrain, *config, classes=args.classes)
+        pred = predict(fitted, Xval)
+        if score_based:
+            # Each validation realisation is scored by a calibrator fitted on the other folds.
+            scores = svm_scores(fitted, Xval)
+            p = np.empty((len(yval), len(prior)))
+            for cal, hold in folds:
+                p[hold] = calibrated_posterior(scores[cal], yval[cal], scores[hold], prior)
+            val = score_cost(yval, pred, p, prior, cost)
+            val["scores"] = scores
+        else:
+            val = posterior_cost(yval, pred, prior=prior, cost=cost)
         candidates.append((config, val))
         print(f"Candidate {len(candidates):2}/48 {config}: VAL {format_metrics(val)}", flush=True)
 
@@ -173,11 +222,17 @@ if __name__ == "__main__":
     Xdev, ydev = np.concatenate([Xtrain, Xval]), np.concatenate([ytrain, yval])
     for name, (config, val) in selected.items():
         fitted = train(Xdev, ydev, *config, classes=args.classes)
-        test = posterior_cost(ytest, predict(fitted, Xtest), prior=prior, cost=cost,
-                              actions=val["actions"])
-        print(f"\n{name}: {config}; validation actions={val['actions']}")
-        print("Validation posterior [prediction rows, true-state columns]:")
-        print(np.round(val["posterior"], 6))
+        pred = predict(fitted, Xtest)
+        if score_based:
+            # Calibrate on the original held-out scores, never on labels from TEST.
+            p = calibrated_posterior(val["scores"], yval, svm_scores(fitted, Xtest), prior)
+            test = score_cost(ytest, pred, p, prior, cost)
+            print(f"\n{name}: {config}; score-based decisions")
+        else:
+            test = posterior_cost(ytest, pred, prior=prior, cost=cost, actions=val["actions"])
+            print(f"\n{name}: {config}; validation actions={val['actions']}")
+            print("Validation posterior [prediction rows, true-state columns]:")
+            print(np.round(val["posterior"], 6))
         print("TEST counts [true-state rows, predicted-state columns]:")
         print(test["confusion"])
         print("TEST counts [true-state rows, action columns]:")
